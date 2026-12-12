@@ -185,3 +185,17 @@ test("breadboard hover: a hole reports its strip and everything on that net", ()
   assert.ok(m.legs.some((l) => l.partId === res.id));
   assert.equal(layout.holeAt(500, 0), null);
 });
+
+test("'make an alarm' gives a beeping buzzer and a flashing LED", () => {
+  const { d } = run("make an alarm");
+  assert.deepEqual(d.parts.filter((p) => p.type === "buzzer" || p.type === "led").map((p) => p.type).sort(), ["buzzer", "led"]);
+  assert.ok(d.tasks.some((t) => t.kind === "beep"));
+  assert.ok(d.tasks.some((t) => t.gen?.kind === "strobe"));
+  // An LED already on the bench is reused rather than adding another.
+  const again = run("add a red led", "make an alarm");
+  assert.equal(again.d.parts.filter((p) => p.type === "led").length, 1);
+  // "the alarm" still names an existing buzzer.
+  const wired = run("add a buzzer", "connect the alarm to pin 9");
+  assert.equal(wired.block("BZ1").pin, "D9");
+  assert.equal(wired.d.tasks.length, 0);
+});

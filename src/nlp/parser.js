@@ -665,6 +665,17 @@ export function parse(text, options = {}) {
     const frame = buildFrame(seg, prev);
     if (frame) { frames.push(frame); prev = frame; }
   }
+  // "make an alarm": a lone alarm is the alarm effect (beeping buzzer + flashing LED), not just a
+  // buzzer. "connect the alarm to pin 8" or "add an alarm clock" keep their usual meaning.
+  for (const f of frames) {
+    const t = f.targets[0];
+    if (f.intent === "create" && f.targets.length === 1 && t.noun?.type === "buzzer" && /\balarm\b/.test(t.text) && !/\bclock\b/.test(f.raw)
+      && !f.pins.length && !f.relation && (t.count == null || t.count === 1)) {
+      f.intent = "behaviour";
+      f.targets = [];
+      f.behaviour = { kinds: ["alarm"], periodMs: null, speedFactor: null, durationMs: null, frequency: null, trigger: null, ...(f.behaviour || {}), ...{ kinds: ["alarm"] } };
+    }
+  }
   // Yes/no questions ("is the mug on the desk?", "are there any chairs?") must never act.
   if (YES_NO.test(text)) {
     for (const f of frames) {

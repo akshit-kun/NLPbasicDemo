@@ -599,6 +599,10 @@ function doBehaviour(state, frame, ctx, out, say, resolveList) {
     }
   }
 
+  // An alarm flashes the LEDs already on the bench before adding a new one.
+  if (kinds.has("alarm") && !outputsParts.some((p) => p.type === "led" || p.type === "resistor")) {
+    for (const x of state.blocks.filter((x) => x.kind === "led" || x.kind === "resistor")) outputsParts.push(partById(state, x.led || x.resistor));
+  }
   {
     const ledsNow = outputsParts.filter((p) => p.type === "led" || p.type === "resistor").length;
     const extra = kinds.has("disco") && ledsNow < 3 ? ["green", "blue", "yellow", "red"].slice(0, 4 - ledsNow)

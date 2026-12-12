@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="58 tests passing" src="https://img.shields.io/badge/tests-58_passing-1f9d63?style=flat-square">
+  <img alt="59 tests passing" src="https://img.shields.io/badge/tests-59_passing-1f9d63?style=flat-square">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-17181c?style=flat-square&logo=react">
   <img alt="three.js" src="https://img.shields.io/badge/three.js-0.179-17181c?style=flat-square&logo=threedotjs">
   <img alt="Vite 7" src="https://img.shields.io/badge/Vite-7-17181c?style=flat-square&logo=vite">
@@ -96,7 +96,7 @@ Resistors can't light up on their own, so CADVoice adds an LED in series with ea
     </td>
     <td width="50%" valign="top">
       <img src="docs/readme/circuit-police.jpg" width="100%" alt="Four LEDs recoloured red and blue, flashing like police lights.">
-      <p><code>make them police lights</code>. It recolours the LEDs red and blue and writes the flash pattern. <code>make a disco</code>, <code>make a night light</code> and <code>make a doorbell</code> work too.</p>
+      <p><code>make them police lights</code>. It recolours the LEDs red and blue and writes the flash pattern. <code>make a disco</code>, <code>make a night light</code>, <code>make a doorbell</code> and <code>make an alarm</code> work too.</p>
     </td>
   </tr>
   <tr>
@@ -167,7 +167,7 @@ If you'd rather use the terminal yourself:
 ```bash
 npm install
 npm run dev     # http://localhost:5173
-npm test        # 58 tests: language, spatial reasoning, wiring, simulation, code
+npm test        # 59 tests: language, spatial reasoning, wiring, simulation, code
 npm run build   # production bundle in dist/
 ```
 
@@ -212,6 +212,7 @@ Or skip all of it and use **[the live app](https://cadvoice-studio.netlify.app)*
 | `add a traffic light` | red, yellow and green, 3 s / 3 s / 1 s |
 | `make them police lights` &nbsp;·&nbsp; `make a disco` &nbsp;·&nbsp; `make a night light` | effects, with extra LEDs added if needed |
 | `make a doorbell` | a button and a buzzer, wired and programmed |
+| `make an alarm` | a buzzer beeping at 2500 Hz with a red LED strobing |
 | `add a button on pin 2 and make it toggle the led` | INPUT_PULLUP with debounce; click the 3D button |
 | `make the buzzer beep when the button is pressed` | `tone()` while held |
 | `add a potentiometer to control the led brightness` | moves the LED to a PWM pin; drag the knob |
