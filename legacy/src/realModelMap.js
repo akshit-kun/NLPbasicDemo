@@ -9,6 +9,5 @@ export const REAL_MODEL_FOR_TYPE = {
   mcu: "atmega328p",
   resistor: "resistor_axial",
   led: "led_3mm",
+  button: "push_button",
 };
-
-

@@ -1,0 +1,41 @@
+CADVoice - speak it, build it
+=============================
+
+Build 3D rooms and working Arduino circuits by typing or talking in plain English.
+
+You need Node.js (version 20 or newer) one time only. Get the LTS version from:
+    https://nodejs.org
+
+WINDOWS
+  1. Unzip this folder (right-click the zip > Extract All). Don't run it from inside the zip.
+  2. Double-click  START-WINDOWS.bat
+     If Windows shows "Windows protected your PC", click "More info" > "Run anyway".
+  3. The first run installs packages (1-2 minutes, needs internet).
+     Then your browser opens at http://localhost:5173
+  4. Keep the black window open while you use the app. Close it to stop.
+
+MAC / LINUX
+  1. Unzip the folder.
+  2. Open a Terminal in the folder and run:   bash start-mac-linux.sh
+  3. The browser opens at http://localhost:5173. Press Ctrl+C in the terminal to stop.
+
+BY HAND (any computer)
+  npm install
+  npm run dev        then open http://localhost:5173
+
+THINGS TO TRY
+  Room:     put a table and keep a book on it
+            add 6 chairs around the table, then: add another
+            make the room cozy
+  Circuit:  bro add 2 resistors and connect it to arduino and make them blink alternatively
+            make them police lights
+            why isn't led2 blinking?
+  Or open "Demos" in the app for one-click examples.
+
+VOICE
+  Click the orange mic button (or hold Space) and talk. Chrome or Edge work best.
+  Allow the microphone when the browser asks.
+  If the browser's speech service doesn't work, switch the small toggle under the text box to
+  "on-device": it downloads a speech model once (about 80 MB) and then works offline.
+
+Prefer not to install anything? The same app is online at https://cadvoice-studio.netlify.app

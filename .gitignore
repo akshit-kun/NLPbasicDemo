@@ -12,3 +12,5 @@ tools/.cache/
 ml/__pycache__/
 tests/py/__pycache__/
 .pytest_cache/
+/CADVoice.zip
+.netlify/

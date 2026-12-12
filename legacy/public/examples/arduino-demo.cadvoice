@@ -1,0 +1,81 @@
+{
+  "format": "CADVoice",
+  "version": 1,
+  "mode": "ECAD",
+  "scene": [
+    {
+      "id": "uno-r3-board",
+      "type": "arduino",
+      "name": "Arduino UNO R3",
+      "position": [0, 0, 0.007],
+      "rotation": [0, 0, 0],
+      "size": [0.0686, 0.0534, 0.014],
+      "material": "pcb",
+      "color": "#176b4d",
+      "relations": []
+    },
+    {
+      "id": "uno-resistor",
+      "type": "resistor",
+      "name": "220-Ohm Resistor",
+      "position": [0.06, 0.015, 0.002],
+      "rotation": [0, 0, 0],
+      "size": [0.01, 0.004, 0.004],
+      "material": "metal",
+      "color": "#d6b98c",
+      "resistance": 220,
+      "value": "220 Ω",
+      "relations": [{"relation": "next", "target": "uno-r3-board", "text": "next to Arduino UNO R3"}]
+    },
+    {
+      "id": "uno-status-led",
+      "type": "led",
+      "name": "Red LED",
+      "position": [0.06, -0.015, 0.003],
+      "rotation": [0, 0, 0],
+      "size": [0.006, 0.006, 0.006],
+      "material": "plastic",
+      "color": "#ef4444",
+      "forwardVoltage": 2.0,
+      "relations": [{"relation": "next", "target": "uno-resistor", "text": "beside resistor"}]
+    }
+  ],
+  "connections": [
+    {
+      "id": "conn_d13_resistor",
+      "from": {
+        "objectId": "uno-r3-board",
+        "terminal": "D13"
+      },
+      "to": {
+        "objectId": "uno-resistor",
+        "terminal": "1"
+      },
+      "color": "#eab308"
+    },
+    {
+      "id": "conn_resistor_led",
+      "from": {
+        "objectId": "uno-resistor",
+        "terminal": "2"
+      },
+      "to": {
+        "objectId": "uno-status-led",
+        "terminal": "anode"
+      },
+      "color": "#22c55e"
+    },
+    {
+      "id": "conn_led_gnd",
+      "from": {
+        "objectId": "uno-status-led",
+        "terminal": "cathode"
+      },
+      "to": {
+        "objectId": "uno-r3-board",
+        "terminal": "GND.1"
+      },
+      "color": "#111827"
+    }
+  ]
+}

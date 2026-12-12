@@ -1,165 +1,120 @@
-# CADVoice
+# CADVoice — speak it, build it
 
-CADVoice is a local-first, browser-based natural-language CAD/ECAD scene builder. Describe a design in plain English, refine object properties, inspect the scene in a 3D viewport, and export a model or source file. Prompts and project files are processed in your browser; nothing is sent to a server unless you turn on the optional AI backup described below.
+CADVoice turns plain English (typed or spoken) into a 3D room or a working Arduino circuit, in the browser, with no server and no account.
 
-> **Project status:** early-stage, tested prototype. It is not a certified CAD kernel. Check exported geometry and manufacturing dimensions in your CAD/EDA tool before using them commercially. CADVoice has no electrical-rule checking, constraint solver, or full parametric history.
+```
+put a table and keep a book on it
+→ Table 1 (120×80×75 cm) on the floor; Book 1 resting on its top at exactly 75 cm (contact gap 0.0 cm)
 
-## Screenshots
+bro add 2 resistors and connect it to arduino and make them blink alternatively
+→ Arduino Uno + breadboard, R1/R2 (220 Ω) wired to D13/D12. Resistors can't light up,
+  so LED1/LED2 are added in series. The sketch is generated and the simulation runs:
+  each LED carries 11.7 mA, alternating every 500 ms.
+```
 
-![CADVoice with a furnished scene built from real 3D models](screenshots/cadvoice-main.png)
+## Run it
 
-![Arduino UNO R3 from a real STEP model, top view in ECAD mode](screenshots/arduino-uno-detail.png)
+Easiest: install [Node.js](https://nodejs.org) 20 or newer, then double-click `START-WINDOWS.bat` (Windows) or run `bash start-mac-linux.sh` (Mac/Linux). It installs packages on the first run and opens the app. See `HOW-TO-RUN.txt`.
 
-## What's new in this version
-
-- **Trained language model.** Commands are understood by a logistic-regression intent classifier and a CRF slot tagger, trained on templated and hand-written data. They run in the browser with no network request. The earlier Naive Bayes model is removed.
-- **Real 3D models.** Chairs, tables, sofas, lamps, Arduino boards, ATmega, resistors, and LEDs are real, openly licensed models rather than built-in shapes. Licences and authors are listed per model in `public/models3d/catalog.json`.
-- **Optional AI backup (Google Gemini).** When the local model is unsure, a Gemini key on your own server can classify the command. Off by default.
-- **Everything from before:** the CAD/ECAD workspaces, properties panel, undo/redo, project save/open, and the full export set.
-
-## Features
-
-- **CAD and ECAD workspaces** with a Z-up scene, orbit/pan/zoom camera, and top, front, side, and fit views.
-- **Natural-language commands** for creating, moving, resizing, scaling, recoloring, rotating, renaming, selecting, duplicating, and deleting objects; spatial relations ("next to", "on top of"); CAD/ECAD mode; undo/redo; and export.
-- **Real 3D models**: Arduino UNO R3, Nano, and Mega, Raspberry Pi Pico, ESP32 DevKit, ATmega328P, LED, resistor, capacitor, push button, chair, table, sofa, and lamp. Built-in parametric shapes remain for laptops, walls, cubes, cylinders, spheres, and PCBs.
-- **Project files** in `.cadvoice` JSON format, with validation on open.
-- **Exports:** STL, OBJ, GLB, OpenSCAD, CadQuery (Python), OpenJSCAD, AutoLISP notes, PDF scene summary, PNG viewport capture, ECAD JSON, and BOM CSV.
-- **Voice input** where the browser supports the Web Speech API. Typed commands always work.
-- **Example project** with a detailed Arduino UNO R3 scene in `public/examples/arduino-demo.cadvoice`.
-
-## Requirements
-
-- Node.js 20 or newer
-- npm
-- Python 3.9 or newer, only to retrain the language model or run the Python tests. The app itself does not need Python.
-
-## Run locally
+By hand:
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
+npm test           # 58 tests: language, spatial reasoning, wiring, simulation, code generation
+npm run build      # production bundle in dist/
 ```
 
-Open the address Vite prints (normally `http://localhost:5173`). To build and preview the production bundle:
+## Using it
 
-```bash
-npm run build
-npm run preview          # http://localhost:4173
+- **Talk or type** in the command dock at the bottom. Voice uses the Web Speech API (Chrome or Edge):
+  - tap the orange orb to say one thing,
+  - hold **Space** anywhere (when you're not typing) for push-to-talk,
+  - turn on **Hands-free** to keep listening — every sentence you finish runs.
+  The speaker button reads replies aloud; the chat button opens the full conversation. Press **/** to jump to the text box.
+- **Library** (left): click a tile to add it, or drag it onto the scene. In the Room, a dropped object lands exactly where you let go — on top of the furniture under the cursor, or on the floor. In the Circuit, parts are auto-wired onto the breadboard. You can add just a breadboard and an Arduino first, then say "add 2 resistors and make them blink alternately".
+- **Hover** anything for a live info card. On the breadboard, hover a hole: its 5-hole strip (or the whole rail) lights up and the card lists what's connected there — Arduino pin, part legs — and the voltage while simulating. Hover Arduino header pins and jumper wires too.
+- **Select** by clicking. Room objects get size/position/finish/turn-to-face controls and can be **dragged** directly — drag a mug onto the sofa and it rests on the seat. Circuit parts get a pin picker (busy pins swap), LED colour, resistor value, flip, unplug, delete, and live current/voltage.
+- **Navigate**: drag to orbit, right-drag to pan, wheel zooms toward the cursor, double-click to fly to an object. The cube in the corner snaps to standard views (click a face) or orbits (drag it). Side buttons: home, frame selection (F), turntable, labels, snapshot. Esc deselects, Delete removes, Ctrl+Z / Ctrl+Shift+Z undo/redo.
+
+Open **Demos** for one-click scripts: living room, study corner, dining set, alternate blink, traffic light, scanner, button + buzzer, knob dimmer, and "what if there's no resistor".
+
+## Things you can say
+
+**3D room (CAD)**
+
+| You say | What happens |
+|---|---|
+| put a table and keep a book on it | the book rests on the table top, 0 cm gap |
+| add 4 chairs around the table | chairs spread over the sides, tucked in, all facing the table |
+| place a laptop on the desk and a mug next to it | the mug goes on the desk beside the laptop, not on the floor |
+| put a lamp on the desk / add a lamp | desk lamp on furniture, floor lamp on the floor |
+| stack 3 books on the second shelf of the bookshelf | each book rests on the one below |
+| put a rug under the sofa | the rug slides under and the sofa now stands on it |
+| put the plant between the sofa and the tv | midpoint, avoiding collisions |
+| add a sofa facing the tv · turn the chair to face the desk | orientation toward a target |
+| place the lamp 50 cm to the left of the sofa | exact edge-to-edge distance |
+| make the table 1.5 m wide and blue · make it 20% smaller | things on top are re-seated |
+| move the table 1 m left | what rests on it moves with it |
+| delete the table | what was on it falls to the floor (or onto whatever is below) |
+| what is on the table? · how far is the chair from the tv? | answers from the scene graph |
+
+**Electronics (ECAD)**
+
+| You say | What happens |
+|---|---|
+| add 2 LEDs and make them blink alternately | auto-wired with 220 Ω resistors, pattern generated, simulation starts |
+| add 6 red leds and make them chase back and forth | Knight Rider scanner |
+| add a traffic light | red/yellow/green LEDs, 3 s / 3 s / 1 s |
+| add a button on pin 2 and make it toggle the led | INPUT_PULLUP + debounced toggle; click the 3D button to press it |
+| make the buzzer beep when the button is pressed | tone() while held |
+| add a potentiometer to control the led brightness | moves the LED to a PWM pin; drag the knob slider |
+| use the potentiometer to control the blink speed | the knob scales the pattern timing |
+| make it faster · blink every 200 ms · stop blinking | edits the running behaviour |
+| move the LED to pin 9 · set r1 to 1k · make led2 blue · flip the led | pins are swapped if busy |
+| add a red led without a resistor · turn it on | the solver finds ~81 mA and the LED burns out |
+| show the code · export as ino | the generated sketch |
+
+Typos and slang are fine ("resistrs", "aurdino", "bro", "pls"). Several instructions can go in one sentence; "it", "them", "both", "the red one", "the second chair" and "LED2" all resolve against what you said before.
+
+## How it works
+
+```
+text ─► normalise ─► tokenize ─► segment ─► frames ─► resolve ─► execute ─► scene / circuit
+        slang,       longest-     clauses,   intent,     it/them,    CAD spatial solver
+        typos,       phrase       ellipsis,  targets,    ordinals,   ECAD design → layout →
+        numbers,     lexicon      coordin-   relation,   names,      netlist → solver,
+        units                     ation      behaviour   filters     sketch + virtual Arduino
 ```
 
-## Try these commands
+- **Language (`src/nlp`)** — a rule-based semantic parser. The lexicon maps ~1,000 words and phrases (objects, parts, colours, materials, spatial relations, verbs, behaviours, units) to categories. Clauses are split on "and/then/commas" only when the right-hand side has its own verb; verbless parts inherit the previous verb ("add a table, a chair and a lamp") or share a relation ("put a lamp and a book on the desk"). Each clause becomes a frame. The resolver ties noun phrases to objects using the conversation history, so "it" in "add 2 resistors and connect it to arduino" means both resistors.
+- **3D room (`src/cad`)** — every object type knows its real size and its support surfaces (a chair's seat is at 50 % of its height and offset forward; a bookshelf has five shelves plus its top). Objects store the centre of their bottom face, so resting on a surface means the bottom equals the surface height exactly. A support tree carries children when parents move, re-seats them on resize, and drops them by gravity on delete. Free-spot search keeps objects from overlapping on floors and surfaces.
+- **Electronics (`src/ecad`)** — commands edit a logical design (LED + resistor on a pin, button on a pin, knob on an analog pin, behaviour tasks). `layout.js` builds a real breadboard layout from it (resistors across the centre trench, LEDs in 2.54 mm rows, ground rails bridged) and derives the netlist from the breadboard strips. `solver.js` is a modified-nodal-analysis DC solver with Arduino pins as 25 Ω sources, INPUT_PULLUP, piecewise-linear LEDs and potentiometers. `program.js` compiles behaviours to a non-blocking `millis()` Arduino sketch and runs the same logic in a virtual Arduino, so the simulation and the code always agree.
+- **3D (`src/three`)** — procedural, parametric Three.js models built at their exact sizes, with HDR bloom for LEDs and lamps, an outline for the selection, smooth transitions and CSS labels.
 
-```text
-Create a wooden table 120 cm wide
-Create a silver laptop 32 cm wide with the screen open at 110 degrees
-Add a red chair next to the table
-Add a sofa behind the table
-Add an Arduino UNO
-Make the table 140 cm wide and blue
-Move the chair 10 cm to the left
-Make it twice as big
-Duplicate the laptop
-Show the top view
-Switch to ECAD mode
-Export as STL
-Undo
-```
-
-Dimensions accept `mm`, `cm`, or `m`, and `W x D x H` forms. Geometry uses meters internally; the properties panel and script exports show millimeters.
-
-## Optional: AI backup (Google Gemini)
-
-The local model handles most commands. For unusual phrasing, you can let Gemini answer when the local model is unsure. This is off until you add a key:
-
-1. Create a key in Google AI Studio.
-2. Copy `.env.example` to `.env` and paste the key after `GEMINI_API_KEY=`.
-3. Restart `npm run dev` (or `npm run preview`). The app sends commands to the backup only when the local model is unsure, and only if the key is set.
-
-Protections:
-
-- The key is read by the Vite server and sent to Google only in a request header. It is never sent to the browser and never written into the built app.
-- Gemini can only choose one of the known command names. Any other answer is discarded.
-- `.env` is git-ignored. Do not paste your key into an issue, chat, or screenshot. If you exposed it, revoke it and create a new one.
-- The backup works with `npm run dev` and `npm run preview`. A static host serving only `dist/` has no server, so the backup stays off there.
-
-## How the language model works
-
-```
-text ─► tokenizer ─► intent classifier (logistic regression) ─► intent
-                 └──► slot tagger (linear-chain CRF, BIO) ──► entities (object, colour, size, relation …)
-                                                              │
-   existing rule-based executor (dimensions, placement, scene updates) ◄┘
-```
-
-- Training data lives in `ml/data/`: templates, vocabularies, out-of-scope examples, and a hand-written gold set. `data/legacy/nlp_commands.csv` is the original labelled set from the earlier version; it is kept for reference and is not used by the trainer.
-- `npm run train:model` (`python ml/train.py`) regenerates `src/nlu/model/*.json`, `ml/reports/metrics.json`, and the parity fixture.
-- The browser implementation in `src/nlu/` matches the Python one on every test case (see Tests).
-
-Measured results are in `ml/reports/metrics.json` and summarised in [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
-
-| Measure | Result | Notes |
-|---|---|---|
-| Intent accuracy, hand-written gold set | 98.7% (n = 156) | Written by the project author in the training style, so optimistic |
-| Intent accuracy, held-out phrasings | 87.1% (n = 1,640) | Phrasings never seen in training |
-| Slot F1, gold set | 0.949 | Exact-span match, gold intents |
-| Out-of-scope rejection | 61.9% (n = 21) | Weak; see limitations |
-| Browser vs Python agreement | 49/49 intents, 310/310 tags | Fixed test inputs |
-
-## Real 3D models and licences
-
-Models are built by `tools/build_models.py` from openly licensed sources listed in `tools/models.config.json`:
-
-- FreeCAD-library models (Arduino, Raspberry Pi, ESP32, LED, resistor, capacitor, button, ATmega328P, chair, table): **CC-BY-3.0**.
-- Sofa and lamp (Khronos glTF-Sample-Assets): **CC-BY-4.0**.
-
-Each model is fitted uniformly into the object's size box. A table you set to 140 cm wide is scaled to fit that box. Boards keep their own colours; other parts take the object colour.
-
-## Tests
-
-```bash
-npm test                            # Node: legacy rule tests, JS/Python parity, Gemini backup, data checks
-pip install -r tools/requirements.txt
-npm run test:py                     # Python: data integrity and model quality gates
-npm run build && npx vite preview --port 4173 &
-pip install playwright && python -m playwright install chromium
-npm run test:e2e                    # real-browser smoke test of the built app
-```
-
-Quality gates in `tests/py/test_nlu.py` fail the build if retraining drops gold intent accuracy below 95%, held-out accuracy below 85%, or gold slot F1 below 0.90.
+The language engine is deterministic and runs instantly in the browser, so no model training (and no GPU) is needed. A learned model could be added later as a fallback for phrasings the rules miss.
 
 ## Project layout
 
 ```
-index.html, src/main.jsx      app shell: scene, properties panel, exports, projects
-src/nlp.js                    command executor (uses the trained NLU for intent and entities)
-src/nlu/                      browser NLU: tokeniser, features, classifier, CRF decoder, backup client
-src/nlu/model/                trained model weights and lexicons (generated)
-src/realModels.js             real GLB loader and fitting; src/realModelMap.js type→model map
-server/gemini.mjs             Gemini backup client (Node side only)
-vite.config.js                build config and /api endpoints for the backup
-public/models3d/              real 3D models (GLB) and catalog.json with licences
-public/examples/              sample project
-ml/                           training code, data, reports (Python)
-tools/                        model build pipeline and config
-tests/                        Node tests, Python tests, browser test, fixtures
-data/legacy/                  the earlier labelled command set (reference only)
+src/
+  engine.js            utterance → routed frames → new state, undo/redo
+  nlp/                 lexicon, tokenizer, parser, reference resolver
+  cad/                 object catalogue, spatial solver, CAD executor
+  ecad/                parts, layout + netlist, MNA solver, sketch + virtual Arduino, simulator, ECAD executor
+  three/               viewport, procedural CAD/ECAD models, canvas textures
+  ui/                  React app, panels, voice, demos, exporters
+tests/                 node --test suites
+legacy/                the previous implementation, kept for reference
 ```
 
-## Known limitations
+## Limitations
 
-- **Out-of-scope detection is weak.** About 62% of non-command sentences are rejected in the 21-example evaluation, so unrelated text can still trigger an action. More negative examples are the fix.
-- **The hand-written gold set is small and not independent.** It is a regression test, not a benchmark from real users.
-- **Not modelled:** wiring between parts, electrical netlists, routing, articulated parts (lids, screens; only the laptop screen-angle field works), and physical properties. The app reports these as unsupported.
-- **Some device types are stand-ins.** "Desk" uses the table model, and ESP32 uses the ATmega model. Laptops and walls remain simple parametric shapes.
-- **Exports** are STL, OBJ, GLB, OpenSCAD, CadQuery, OpenJSCAD, PDF, PNG, BOM, ECAD JSON, and project JSON. Exported geometry is approximate; check it before manufacturing.
-- **Bundle size.** The language model is bundled into the app (about 2 MB), so the main JavaScript chunk is large. It loads once and works offline.
-- **Voice** depends on the browser's Web Speech API. Firefox does not support it.
-- **The AI backup** needs internet access and a valid key, and works only with the Vite dev and preview servers.
+- The circuit solver is DC with piecewise-linear LEDs, evaluated every 5 ms; it is meant for learning and prototyping, not sign-off. The generated sketch has not been compiled in CI (no Arduino toolchain there); paste it into the Arduino IDE to upload.
+- One Arduino Uno per bench. Supported parts: LED, resistor, push button, piezo buzzer, potentiometer.
+- Placement uses axis-aligned footprints after rotation, which is conservative for rotated objects.
+- Voice recognition depends on the browser (Chrome/Edge).
 
 ## Licence
 
-Code and original data: MIT. See [LICENSE](LICENSE). Third-party models keep their own licences, listed in `public/models3d/catalog.json`. Vendored Three.js (via npm) is MIT.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md) for security reports.
+MIT — see [LICENSE](LICENSE).

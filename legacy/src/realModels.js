@@ -36,6 +36,7 @@ export function hasRealModel(type) {
 
 // Returns a Group centred on the origin and sized to obj.size, or null if no real model applies.
 export function realAssembly(obj) {
+  if (obj.type === "resistor" && obj.seated) return null;
   const id = REAL_MODEL_FOR_TYPE[obj.type];
   const template = id && templates.get(id);
   if (!template) return null;
@@ -48,7 +49,18 @@ export function realAssembly(obj) {
       if (obj.color && obj.material !== "pcb" && node.material.color) node.material.color.set(obj.color);
     }
   });
-  inner.rotation.x = Math.PI / 2; // glTF Y-up -> Z-up
+  // Most glTF models are modeled Y-up, but led_3mm from FreeCAD library is already modeled Z-up
+  if (id !== "led_3mm") {
+    inner.rotation.x = Math.PI / 2; // glTF Y-up -> Z-up
+  } else {
+    // Standard breadboard insertion representation: through-hole LED leads bent to 2.54 mm (0.1") pitch
+    const pinPos = inner.getObjectByName("pin_pos");
+    const pinNeg = inner.getObjectByName("pin_neg");
+    if (pinPos && pinNeg) {
+      pinPos.position.x = -0.00127 - (-0.00065);
+      pinNeg.position.x = 0.00127 - 0.00041;
+    }
+  }
   holder.add(inner);
   holder.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(holder);

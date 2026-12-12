@@ -1,4 +1,17 @@
 import { parse as parseLocal } from "./nlu/index.js";
+import {
+  isCircuitBuildCommand,
+  isCircuitModifyCommand,
+  planCircuit,
+  modifyCircuitPlan
+} from "./circuit/planner.js";
+import {
+  isModificationCommand,
+  isDiagnosticCommand,
+  isRepairCommand,
+  isExplainCommand,
+  planCircuitModification
+} from "./circuit/modificationPlanner.js";
 
 const INTENT_WORDS = {
   create: /\b(create|add|make|generate|draw|build|insert)\b/i,
@@ -24,7 +37,7 @@ const MATERIAL_COLORS = {
   wood: "#8b5a2b", metal: "#9ca3af", steel: "#6b7280", aluminum: "#d1d5db",
   plastic: "#f3f4f6", glass: "#93c5fd", copper: "#b87333", pcb: "#176b4d"
 };
-const TYPES = ["laptop", "table", "chair", "desk", "sofa", "wall", "cube", "cylinder", "sphere", "lamp", "pcb", "resistor", "led", "mcu", "arduino"];
+const TYPES = ["laptop", "table", "chair", "desk", "sofa", "wall", "cube", "cylinder", "sphere", "lamp", "pcb", "resistor", "led", "mcu", "arduino", "breadboard", "button"];
 const MATERIALS = ["wood", "wooden", "metal", "steel", "aluminum", "plastic", "glass", "copper", "pcb", "silver"];
 
 function findIntent(text, hasTarget) {
@@ -108,8 +121,9 @@ function applyRelation(object, scene, text) {
   if (!relation) return object;
   const target = findRelationTarget(text, scene);
   if (!target) return object;
+  const isCircuit = ["arduino", "breadboard", "pcb", "resistor", "led", "mcu"].includes(target.type) && ["arduino", "breadboard", "pcb", "resistor", "led", "mcu"].includes(object.type);
   const position = [...target.position];
-  const gap = 0.12;
+  const gap = isCircuit ? (relation === "above" || relation === "below" ? 0.005 : 0.025) : 0.12;
   if (relation === "left") position[0] -= (target.size[0] + object.size[0]) / 2 + gap;
   else if (relation === "right" || relation === "next") position[0] += (target.size[0] + object.size[0]) / 2 + gap;
   else if (relation === "above") position[2] = target.position[2] + target.size[2] / 2 + object.size[2] / 2 + gap;
@@ -128,6 +142,68 @@ function parseAngle(text) {
 export function interpretCommand(text, scene, makeObject, options = {}) {
   const command = text.trim();
   if (!command) return { kind: "none", message: "Type a design instruction." };
+
+  if (isCircuitBuildCommand(command)) {
+    const plan = planCircuit(command, scene, options.circuitState);
+    if (!plan.valid) {
+      return { kind: "none", message: plan.error || "Could not plan circuit." };
+    }
+    return {
+      kind: "build_circuit",
+      plan,
+      message: `Planned ${plan.title}. Assembling components and validating wiring…`
+    };
+  }
+
+  // Diagnostics check: e.g. "Why isn't my LED working?", "Check my circuit"
+  if (isDiagnosticCommand(command)) {
+    const diag = planCircuitModification(command, scene, options.connections, options.circuitState);
+    return {
+      kind: "diagnose_circuit",
+      diagnosis: diag,
+      message: diag.explanation || diag.message
+    };
+  }
+
+  // Repairs check: e.g. "Fix the circuit", "Suggest a fix"
+  if (isRepairCommand(command)) {
+    const rep = planCircuitModification(command, scene, options.connections, options.circuitState);
+    if (!rep.valid) {
+      return { kind: "none", message: rep.error || "Could not repair circuit." };
+    }
+    return {
+      kind: "modify_circuit",
+      modification: rep,
+      message: rep.message
+    };
+  }
+
+  // Explain check: e.g. "Explain what changed", "Explain the circuit"
+  if (isExplainCommand(command)) {
+    const exp = planCircuitModification(command, scene, options.connections, options.circuitState);
+    return {
+      kind: "explain",
+      explanation: exp,
+      message: exp.message
+    };
+  }
+
+  // Circuit modifications: wire moving, resistor value, component removal, button addition, etc.
+  if (isModificationCommand(command) || isCircuitModifyCommand(command)) {
+    const mod = planCircuitModification(command, scene, options.connections, options.circuitState);
+    if (!mod.valid) {
+      if (mod.clarificationNeeded) {
+        return { kind: "clarify", message: mod.clarificationQuestion };
+      }
+      return { kind: "none", message: mod.error || "Could not modify circuit." };
+    }
+    return {
+      kind: "modify_circuit",
+      modification: mod,
+      message: mod.message
+    };
+  }
+
   // options.intent: intent chosen by the backup parser. options.allowAI: ask it when unsure.
   const local = options.intent ? { intent: options.intent, entities: [] } : parseLocal(command);
   if (local.intent === "unknown") {
@@ -153,6 +229,12 @@ export function interpretCommand(text, scene, makeObject, options = {}) {
     return mode ? { kind: "mode", mode, message: `Switched to ${mode}.` } : { kind: "none", message: "Specify CAD or ECAD mode." };
   }
   if (intent === "view") {
+    if (/\b(free[\s-]?fly|first[\s-]?person|fps|fly)\b/i.test(command)) {
+      return { kind: "camera_mode", mode: "free", message: "Switched to Free-Fly camera." };
+    }
+    if (/\b(orbit)\b/i.test(command)) {
+      return { kind: "camera_mode", mode: "orbit", message: "Switched to Orbit camera." };
+    }
     const view = /\b(top|above)\b/i.test(command) ? "top" : /\b(front)\b/i.test(command) ? "front" : /\b(side)\b/i.test(command) ? "side" : "fit";
     return { kind: "view", view, message: `Changed view to ${view}.` };
   }
