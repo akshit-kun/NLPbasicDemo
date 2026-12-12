@@ -1,120 +1,253 @@
-# CADVoice — speak it, build it
+<p align="center">
+  <a href="https://cadvoice-studio.netlify.app">
+    <img src="docs/readme/banner.svg" width="100%" alt="CADVoice. Speak it. Build it. A sentence types itself and becomes a drawing of a table with a book resting on it, then a circuit whose two LEDs blink in turn.">
+  </a>
+</p>
 
-CADVoice turns plain English (typed or spoken) into a 3D room or a working Arduino circuit, in the browser, with no server and no account.
+<p align="center">
+  <a href="https://cadvoice-studio.netlify.app"><img alt="Open the live app" src="https://img.shields.io/badge/Open_the_live_app-ff5b1f?style=for-the-badge&logoColor=white"></a>
+  &nbsp;
+  <a href="#run-it-on-your-laptop"><img alt="Run it on your laptop" src="https://img.shields.io/badge/Run_it_on_your_laptop-17181c?style=for-the-badge"></a>
+</p>
 
-```
-put a table and keep a book on it
-→ Table 1 (120×80×75 cm) on the floor; Book 1 resting on its top at exactly 75 cm (contact gap 0.0 cm)
+<p align="center">
+  <img alt="58 tests passing" src="https://img.shields.io/badge/tests-58_passing-1f9d63?style=flat-square">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-17181c?style=flat-square&logo=react">
+  <img alt="three.js" src="https://img.shields.io/badge/three.js-0.179-17181c?style=flat-square&logo=threedotjs">
+  <img alt="Vite 7" src="https://img.shields.io/badge/Vite-7-17181c?style=flat-square&logo=vite">
+  <img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-17181c?style=flat-square">
+</p>
 
-bro add 2 resistors and connect it to arduino and make them blink alternatively
-→ Arduino Uno + breadboard, R1/R2 (220 Ω) wired to D13/D12. Resistors can't light up,
-  so LED1/LED2 are added in series. The sketch is generated and the simulation runs:
-  each LED carries 11.7 mA, alternating every 500 ms.
-```
+<br>
 
-## Run it
+**CADVoice is a 3D design studio you talk to.** Describe a room and the furniture lands where you meant it, resting exactly on whatever it should. Describe a circuit and it gets placed on a breadboard, wired to an Arduino, simulated, and written up as code you can upload to a real board.
 
-Easiest: install [Node.js](https://nodejs.org) 20 or newer, then double-click `START-WINDOWS.bat` (Windows) or run `bash start-mac-linux.sh` (Mac/Linux). It installs packages on the first run and opens the app. See `HOW-TO-RUN.txt`.
+Type it or say it. Slang and typos are fine: *"bro add 2 resistors and connect it to arduino and make them blink alternatively"* works exactly as written.
 
-By hand:
+<br>
 
-```bash
-npm install
-npm run dev        # http://localhost:5173
-npm test           # 58 tests: language, spatial reasoning, wiring, simulation, code generation
-npm run build      # production bundle in dist/
-```
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/room.gif" width="100%" alt="Typing three sentences builds a table with a book on it, then four chairs around it, then a fifth.">
+      <p><b>Rooms.</b> <code>put a table and keep a book on it</code>, then <code>add 4 chairs around the table</code>, then just <code>add another</code>.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/readme/circuit.gif" width="100%" alt="One sentence places an Arduino, a breadboard, two resistors and two LEDs, wires them, and the LEDs start blinking in turn.">
+      <p><b>Circuits.</b> One sentence builds, wires and runs the whole thing. Then <code>make it faster</code>.</p>
+    </td>
+  </tr>
+</table>
 
-## Using it
+<br>
 
-- **Talk or type** in the command dock at the bottom. Voice uses the Web Speech API (Chrome or Edge):
-  - tap the orange orb to say one thing,
-  - hold **Space** anywhere (when you're not typing) for push-to-talk,
-  - turn on **Hands-free** to keep listening — every sentence you finish runs.
-  The speaker button reads replies aloud; the chat button opens the full conversation. Press **/** to jump to the text box.
-- **Library** (left): click a tile to add it, or drag it onto the scene. In the Room, a dropped object lands exactly where you let go — on top of the furniture under the cursor, or on the floor. In the Circuit, parts are auto-wired onto the breadboard. You can add just a breadboard and an Arduino first, then say "add 2 resistors and make them blink alternately".
-- **Hover** anything for a live info card. On the breadboard, hover a hole: its 5-hole strip (or the whole rail) lights up and the card lists what's connected there — Arduino pin, part legs — and the voltage while simulating. Hover Arduino header pins and jumper wires too.
-- **Select** by clicking. Room objects get size/position/finish/turn-to-face controls and can be **dragged** directly — drag a mug onto the sofa and it rests on the seat. Circuit parts get a pin picker (busy pins swap), LED colour, resistor value, flip, unplug, delete, and live current/voltage.
-- **Navigate**: drag to orbit, right-drag to pan, wheel zooms toward the cursor, double-click to fly to an object. The cube in the corner snaps to standard views (click a face) or orbits (drag it). Side buttons: home, frame selection (F), turntable, labels, snapshot. Esc deselects, Delete removes, Ctrl+Z / Ctrl+Shift+Z undo/redo.
+## Rooms where things rest exactly on things
 
-Open **Demos** for one-click scripts: living room, study corner, dining set, alternate blink, traffic light, scanner, button + buzzer, knob dimmer, and "what if there's no resistor".
+<img src="docs/readme/room-book.jpg" width="100%" alt="A table with a red book on it. The inspector reads: Resting on Table 1, bottom at 75 cm, contact gap 0.0 cm.">
 
-## Things you can say
+Every object knows its real size and which of its surfaces can hold things: a table top, a chair seat, each shelf of a bookshelf. Put a book on a table and the bottom of the book sits at exactly 75 cm. Move the table and the book rides along. Delete it and the book falls to the floor.
 
-**3D room (CAD)**
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/room-dining.jpg" width="100%" alt="A dining table with seven chairs evenly spaced around it, a bowl with an apple, a plate and a bottle.">
+      <p><code>add 6 chairs around the table</code>, then <code>add another</code>. It knows you mean another chair, so all seven are re-spaced evenly.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/readme/room-cozy.jpg" width="100%" alt="A sofa facing a coffee table with a candle and a book, a rug, a floor lamp, a plant and an armchair.">
+      <p><code>make the room cozy</code>. Three words become eight steps: sofa, rug, coffee table, lamp, plant, armchair, candle, book.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/room-study.jpg" width="100%" alt="A desk with a laptop, mug and lamp, an office chair facing it, and a bookshelf with three books stacked on the second shelf and a plant on top.">
+      <p><code>stack 3 books on the second shelf of the bookshelf</code>. Each book rests on the one below it.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/readme/room-living.jpg" width="100%" alt="A living room: a sofa on a rug facing a TV on a stand, a coffee table with a vase and a book between them, a floor lamp and a plant.">
+      <p><code>place a coffee table between the sofa and the tv stand</code>, then <code>put a vase and a book on the coffee table</code>.</p>
+    </td>
+  </tr>
+</table>
 
-| You say | What happens |
+<br>
+
+## Circuits that actually run
+
+<img src="docs/readme/circuit-alt.jpg" width="100%" alt="An Arduino Uno wired to a breadboard with two resistors and two LEDs. The reply explains each step and the simulator shows 11.7 mA through the lit LED with a logic analyzer trace for pins D12 and D13.">
+
+Resistors can't light up on their own, so CADVoice adds an LED in series with each one and tells you it did. It then solves the circuit (4.71 V on the pin, 11.7 mA through the LED), runs the blink pattern on a virtual Arduino, and draws the pin signals on a logic analyzer.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/circuit-hover.jpg" width="100%" alt="Close-up of the breadboard. Hovering hole 3h shows a card: strip 3 f to j, 5 holes joined, connected to Arduino D13 and R1 lead 1, voltage 4.71 V.">
+      <p><b>Hover any hole.</b> Its whole strip lights up, and a card lists what's connected and the live voltage.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/readme/circuit-traffic-code.jpg" width="100%" alt="A red, yellow and green LED traffic light on the breadboard, with the generated Arduino sketch in the code panel.">
+      <p><code>add a traffic light</code>. The <b>Code</b> tab holds a real Arduino sketch, non-blocking with <code>millis()</code>, ready to paste into the Arduino IDE.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/circuit-knight.jpg" width="100%" alt="Six red LEDs in a row scanning back and forth, with six traces on the logic analyzer.">
+      <p><code>add 6 red leds and make them chase back and forth</code>, then <code>make it faster</code>.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/readme/circuit-police.jpg" width="100%" alt="Four LEDs recoloured red and blue, flashing like police lights.">
+      <p><code>make them police lights</code>. It recolours the LEDs red and blue and writes the flash pattern. <code>make a disco</code>, <code>make a night light</code> and <code>make a doorbell</code> work too.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/circuit-button.jpg" width="100%" alt="A push button, a green LED and a piezo buzzer on the breadboard, with the simulator waiting for the button to be held.">
+      <p><code>add a button on pin 2 and make it toggle the led</code>. Click the 3D button to press it, and the buzzer beeps while you hold it.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/readme/room-select.jpg" width="100%" alt="The sofa selected in the living room, with the inspector showing its size, position, finish and a turn-to-face menu.">
+      <p><b>Or do it by hand.</b> Click anything to edit its size, position, colour, pin or resistor value. Drag parts from the library on the left.</p>
+    </td>
+  </tr>
+</table>
+
+<br>
+
+## It keeps up with the conversation
+
+<img src="docs/readme/room-suggest.jpg" width="100%" alt="After the made-up command 'blorp the table', the reply says it couldn't work out what to do and offers three clickable suggestions: make the table 1.5 m wide, add a table for 4, make the table blue.">
+
+You don't have to talk like a manual. When it really can't tell what you meant, it suggests three commands built around the object you mentioned, and you click one.
+
+| You say | It understands |
 |---|---|
-| put a table and keep a book on it | the book rests on the table top, 0 cm gap |
-| add 4 chairs around the table | chairs spread over the sides, tucked in, all facing the table |
-| place a laptop on the desk and a mug next to it | the mug goes on the desk beside the laptop, not on the floor |
-| put a lamp on the desk / add a lamp | desk lamp on furniture, floor lamp on the floor |
-| stack 3 books on the second shelf of the bookshelf | each book rests on the one below |
-| put a rug under the sofa | the rug slides under and the sofa now stands on it |
-| put the plant between the sofa and the tv | midpoint, avoiding collisions |
-| add a sofa facing the tv · turn the chair to face the desk | orientation toward a target |
-| place the lamp 50 cm to the left of the sofa | exact edge-to-edge distance |
-| make the table 1.5 m wide and blue · make it 20% smaller | things on top are re-seated |
-| move the table 1 m left | what rests on it moves with it |
-| delete the table | what was on it falls to the floor (or onto whatever is below) |
-| what is on the table? · how far is the chair from the tv? | answers from the scene graph |
+| `add another` | one more of what you just made, joining the same group |
+| `no` &nbsp;·&nbsp; `never mind` | undo that |
+| `I meant the lamp` | redo your last command, with the lamp this time |
+| `put it back` | return the object to where it was before |
+| `move it a bit to the left` | a small nudge, not a metre |
+| `is the book on the table?` | a straight yes or no, from the scene |
+| `i need somewhere to sit` | a sofa, because it seats the most people |
+| `why isn't led2 blinking?` | checks wiring, pin and pattern, then explains |
+| `what pins are free?` | the Arduino pins you can still use |
+| `turn led3 off` &nbsp;·&nbsp; `turn them back on` | pauses and resumes parts of a pattern |
 
-**Electronics (ECAD)**
-
-| You say | What happens |
-|---|---|
-| add 2 LEDs and make them blink alternately | auto-wired with 220 Ω resistors, pattern generated, simulation starts |
-| add 6 red leds and make them chase back and forth | Knight Rider scanner |
-| add a traffic light | red/yellow/green LEDs, 3 s / 3 s / 1 s |
-| add a button on pin 2 and make it toggle the led | INPUT_PULLUP + debounced toggle; click the 3D button to press it |
-| make the buzzer beep when the button is pressed | tone() while held |
-| add a potentiometer to control the led brightness | moves the LED to a PWM pin; drag the knob slider |
-| use the potentiometer to control the blink speed | the knob scales the pattern timing |
-| make it faster · blink every 200 ms · stop blinking | edits the running behaviour |
-| move the LED to pin 9 · set r1 to 1k · make led2 blue · flip the led | pins are swapped if busy |
-| add a red led without a resistor · turn it on | the solver finds ~81 mA and the LED burns out |
-| show the code · export as ino | the generated sketch |
-
-Typos and slang are fine ("resistrs", "aurdino", "bro", "pls"). Several instructions can go in one sentence; "it", "them", "both", "the red one", "the second chair" and "LED2" all resolve against what you said before.
+<br>
 
 ## How it works
 
-```
-text ─► normalise ─► tokenize ─► segment ─► frames ─► resolve ─► execute ─► scene / circuit
-        slang,       longest-     clauses,   intent,     it/them,    CAD spatial solver
-        typos,       phrase       ellipsis,  targets,    ordinals,   ECAD design → layout →
-        numbers,     lexicon      coordin-   relation,   names,      netlist → solver,
-        units                     ation      behaviour   filters     sketch + virtual Arduino
+<img src="docs/readme/how-it-works.svg" width="100%" alt="How one sentence becomes a working circuit. Step 1: every word is tagged as an action, a part, a reference, a behaviour or filler. Step 2: they are grouped into three commands (create 2 resistors; connect them to Arduino; make them blink alternately), and 'it' and 'them' are worked out. Step 3: CADVoice places the parts, wires them, solves the circuit and writes the code.">
+
+<details>
+<summary><b>The details, for the curious</b></summary>
+<br>
+
+- **Language (`src/nlp`).** A rule-based parser. A lexicon of about 1,000 words and phrases maps objects, parts, colours, materials, spatial relations, verbs, behaviours and units to categories. Spelling is corrected against it, but never turns a real English word into a different one. Sentences split on "and", "then" and commas only where the next part has its own verb, so "add a table, a chair and a lamp" stays one command. A resolver ties "it", "them", "the second chair", "the red one" and "LED2" to real objects using the conversation so far.
+- **Rooms (`src/cad`).** Each object stores the centre of its bottom face, so resting on a surface means the bottom equals that surface's height exactly. A support tree carries children when a parent moves, re-seats them when it's resized, and drops them by gravity when it's deleted. A free-spot search stops objects overlapping on floors and surfaces.
+- **Circuits (`src/ecad`).** Commands edit a logical design: an LED and resistor on a pin, a button, a knob, a behaviour. `layout.js` turns that into a real breadboard layout on 2.54 mm holes and derives the netlist from the strips. `solver.js` is a DC nodal-analysis solver with Arduino pins as 25 Ω sources, INPUT_PULLUP, and LEDs that burn out above their rating. `program.js` compiles behaviours to a `millis()` Arduino sketch and runs the same logic on a virtual Arduino, so the simulation and the code always agree.
+- **3D (`src/three`).** Every model is built in code at its real size with three.js. LEDs and lamps glow, the selection gets an outline, and the camera has its own orbit, pan, fly-to and view cube.
+- **Voice (`src/ui`).** The browser's speech recognition, or on-device Whisper (about 80 MB, downloaded once) when the browser's service isn't available. After that download, it works offline.
+
+</details>
+
+<br>
+
+## Run it on your laptop
+
+You need [Node.js](https://nodejs.org) 20 or newer. Then:
+
+| Windows | Mac or Linux |
+|---|---|
+| Download this repo (green **Code** button, then **Download ZIP**), unzip it, and double-click **`START-WINDOWS.bat`** | Download and unzip it, open a terminal in the folder, and run **`bash start-mac-linux.sh`** |
+
+The first run installs packages, which takes a minute or two. Then your browser opens at `http://localhost:5173`. [HOW-TO-RUN.txt](HOW-TO-RUN.txt) has the same steps with a few tips.
+
+If you'd rather use the terminal yourself:
+
+```bash
+npm install
+npm run dev     # http://localhost:5173
+npm test        # 58 tests: language, spatial reasoning, wiring, simulation, code
+npm run build   # production bundle in dist/
 ```
 
-- **Language (`src/nlp`)** — a rule-based semantic parser. The lexicon maps ~1,000 words and phrases (objects, parts, colours, materials, spatial relations, verbs, behaviours, units) to categories. Clauses are split on "and/then/commas" only when the right-hand side has its own verb; verbless parts inherit the previous verb ("add a table, a chair and a lamp") or share a relation ("put a lamp and a book on the desk"). Each clause becomes a frame. The resolver ties noun phrases to objects using the conversation history, so "it" in "add 2 resistors and connect it to arduino" means both resistors.
-- **3D room (`src/cad`)** — every object type knows its real size and its support surfaces (a chair's seat is at 50 % of its height and offset forward; a bookshelf has five shelves plus its top). Objects store the centre of their bottom face, so resting on a surface means the bottom equals the surface height exactly. A support tree carries children when parents move, re-seats them on resize, and drops them by gravity on delete. Free-spot search keeps objects from overlapping on floors and surfaces.
-- **Electronics (`src/ecad`)** — commands edit a logical design (LED + resistor on a pin, button on a pin, knob on an analog pin, behaviour tasks). `layout.js` builds a real breadboard layout from it (resistors across the centre trench, LEDs in 2.54 mm rows, ground rails bridged) and derives the netlist from the breadboard strips. `solver.js` is a modified-nodal-analysis DC solver with Arduino pins as 25 Ω sources, INPUT_PULLUP, piecewise-linear LEDs and potentiometers. `program.js` compiles behaviours to a non-blocking `millis()` Arduino sketch and runs the same logic in a virtual Arduino, so the simulation and the code always agree.
-- **3D (`src/three`)** — procedural, parametric Three.js models built at their exact sizes, with HDR bloom for LEDs and lamps, an outline for the selection, smooth transitions and CSS labels.
+Or skip all of it and use **[the live app](https://cadvoice-studio.netlify.app)**.
 
-The language engine is deterministic and runs instantly in the browser, so no model training (and no GPU) is needed. A learned model could be added later as a fallback for phrasings the rules miss.
+<br>
+
+## Things to try
+
+<details>
+<summary><b>Rooms</b></summary>
+<br>
+
+| You say | What happens |
+|---|---|
+| `put a table and keep a book on it` | the book rests on the table top, 0.0 cm gap |
+| `add 4 chairs around the table` | chairs spread over the sides, all facing the table |
+| `add a table for 6` &nbsp;·&nbsp; `dining area for 6` | table sized to fit, chairs placed around it |
+| `make the room cozy` &nbsp;·&nbsp; `set up a home office` &nbsp;·&nbsp; `make a reading corner` | a whole arrangement, step by step |
+| `place a laptop on the desk and a mug next to it` | the mug goes on the desk beside the laptop, not on the floor |
+| `stack 3 books on the second shelf of the bookshelf` | each book rests on the one below |
+| `put a rug under the sofa` | the rug slides under and the sofa now stands on it |
+| `put the plant in the corner` &nbsp;·&nbsp; `put the sofa against the wall` | real corners and walls of the room |
+| `put the chairs in a row` &nbsp;·&nbsp; `arrange them in a circle` | arrangements |
+| `turn the chair towards the table` &nbsp;·&nbsp; `rotate the sofa 90 degrees` | facing and turning |
+| `place the lamp 50 cm to the left of the sofa` | exact edge-to-edge distance |
+| `make the table 1.5 m wide and blue` &nbsp;·&nbsp; `make it 20% smaller` | things on top are re-seated |
+| `swap the chair and the lamp` | they trade places |
+| `delete the table` | what was on it falls to the floor |
+| `what is on the table?` &nbsp;·&nbsp; `how many chairs are there?` | answers from the scene |
+
+</details>
+
+<details>
+<summary><b>Circuits</b></summary>
+<br>
+
+| You say | What happens |
+|---|---|
+| `add 2 leds and make them blink alternately` | wired with 220 Ω resistors, pattern written, simulation starts |
+| `add 6 red leds and make them chase back and forth` | a scanner, like the car on TV |
+| `add a traffic light` | red, yellow and green, 3 s / 3 s / 1 s |
+| `make them police lights` &nbsp;·&nbsp; `make a disco` &nbsp;·&nbsp; `make a night light` | effects, with extra LEDs added if needed |
+| `make a doorbell` | a button and a buzzer, wired and programmed |
+| `add a button on pin 2 and make it toggle the led` | INPUT_PULLUP with debounce; click the 3D button |
+| `make the buzzer beep when the button is pressed` | `tone()` while held |
+| `add a potentiometer to control the led brightness` | moves the LED to a PWM pin; drag the knob |
+| `make it faster` &nbsp;·&nbsp; `a bit slower` &nbsp;·&nbsp; `blink every 200 ms` &nbsp;·&nbsp; `blink 3 times` | edits the running pattern |
+| `move the led to pin 9` &nbsp;·&nbsp; `set r1 to 1k` &nbsp;·&nbsp; `make led2 blue` | pins swap if one is busy |
+| `add a red led without a resistor` &nbsp;·&nbsp; `turn it on` | the solver finds about 81 mA and the LED burns out |
+| `show the code` &nbsp;·&nbsp; `export as ino` | the generated sketch |
+
+</details>
+
+Open **Demos** in the app for one-click examples: living room, study corner, dining set, alternate blink, traffic light, scanner, button and buzzer, knob dimmer, and what happens without a resistor.
+
+<br>
 
 ## Project layout
 
 ```
 src/
-  engine.js            utterance → routed frames → new state, undo/redo
-  nlp/                 lexicon, tokenizer, parser, reference resolver
-  cad/                 object catalogue, spatial solver, CAD executor
-  ecad/                parts, layout + netlist, MNA solver, sketch + virtual Arduino, simulator, ECAD executor
-  three/               viewport, procedural CAD/ECAD models, canvas textures
-  ui/                  React app, panels, voice, demos, exporters
-tests/                 node --test suites
-legacy/                the previous implementation, kept for reference
+  engine.js     a sentence in, a new scene out (with undo and redo)
+  nlp/          lexicon, tokenizer, parser, reference resolver, suggestions
+  cad/          object catalogue, spatial solver, scenes and arrangements
+  ecad/         parts, breadboard layout and netlist, circuit solver, sketch writer, virtual Arduino
+  three/        3D viewport, models, view cube
+  ui/           React app, panels, voice input, demos
+tests/          node --test suites
+docs/readme/    the images on this page
+legacy/         the earlier prototype, kept for reference
 ```
 
-## Limitations
+## Limits worth knowing
 
-- The circuit solver is DC with piecewise-linear LEDs, evaluated every 5 ms; it is meant for learning and prototyping, not sign-off. The generated sketch has not been compiled in CI (no Arduino toolchain there); paste it into the Arduino IDE to upload.
-- One Arduino Uno per bench. Supported parts: LED, resistor, push button, piezo buzzer, potentiometer.
-- Placement uses axis-aligned footprints after rotation, which is conservative for rotated objects.
-- Voice recognition depends on the browser (Chrome/Edge).
+- The circuit solver is DC with simplified LEDs, re-solved every 5 ms. It's for learning and prototyping, not sign-off. Paste the sketch into the Arduino IDE to upload it to a real board.
+- One Arduino Uno per bench. Parts: LED, resistor, push button, piezo buzzer, potentiometer.
+- Placement uses box footprints, which is a little cautious with rotated objects.
+- Browser speech works best in Chrome or Edge. Anywhere else, switch the voice toggle to **on-device**.
 
-## Licence
+## Credits and licence
 
-MIT — see [LICENSE](LICENSE).
+Started from [Charis-E-Shiny/CADVoice](https://github.com/Charis-E-Shiny/CADVoice) and rebuilt from the ground up. MIT licensed, see [LICENSE](LICENSE).
